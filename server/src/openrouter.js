@@ -11,10 +11,11 @@ function headers(apiKey) {
 
 // fetch() that turns opaque network failures ("fetch failed") into a clear,
 // actionable message exposing the underlying cause (e.g. ETIMEDOUT, ENOTFOUND).
-async function orFetch(options) {
+async function orFetch(options, retries = 1) {
   try {
     return await fetch(ENDPOINT, options);
   } catch (e) {
+    if (retries > 0) return orFetch(options, retries - 1); // transient network blip
     const code = e?.cause?.code || e?.code;
     throw new Error(`Could not reach OpenRouter${code ? ` (${code})` : ""}. Check your connection and try again.`);
   }
