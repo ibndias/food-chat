@@ -3,7 +3,7 @@ import { createApp } from "./app.js";
 import { analyzeImage, streamChat } from "./openrouter.js";
 
 const apiKey = process.env.OPENROUTER_API_KEY;
-const model = process.env.OPENROUTER_MODEL || "google/gemma-3-27b-it";
+const model = process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it";
 const port = Number(process.env.PORT || 8787);
 
 if (!apiKey) {
