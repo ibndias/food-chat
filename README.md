@@ -2,6 +2,8 @@
 
 Upload a food photo → get an estimated FDA Nutrition Facts label → chat about it.
 
+![Food Chat screenshot](docs/screenshot.png)
+
 ## Getting Started
 
 ### Prerequisites
