@@ -9,14 +9,25 @@ function Avatar({ role }) {
 }
 
 export default function ChatPanel({ messages, streaming, suggestions, onSuggestion }) {
-  const endRef = useRef(null);
+  const listRef = useRef(null);
+  const stick = useRef(true); // keep pinned to bottom unless the user scrolls up
+
+  // Track whether the user is near the bottom; if they scroll up to read, stop auto-scrolling.
+  const onScroll = () => {
+    const el = listRef.current;
+    if (!el) return;
+    stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  };
+
+  // Pin the message list (not the page) to the bottom as content grows.
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, streaming]);
+    const el = listRef.current;
+    if (el && stick.current) el.scrollTop = el.scrollHeight;
+  }, [messages, streaming, suggestions]);
 
   return (
     <div className="chat">
-      <div className="chat-messages">
+      <div className="chat-messages" ref={listRef} onScroll={onScroll}>
         {messages.map((m, i) => (
           <div key={i} className={`turn turn-${m.role}`}>
             <Avatar role={m.role} />
@@ -38,7 +49,6 @@ export default function ChatPanel({ messages, streaming, suggestions, onSuggesti
             </div>
           </div>
         )}
-        <div ref={endRef} />
       </div>
 
       {suggestions.length > 0 && streaming == null && (
