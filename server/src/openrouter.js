@@ -9,8 +9,19 @@ function headers(apiKey) {
   };
 }
 
+// fetch() that turns opaque network failures ("fetch failed") into a clear,
+// actionable message exposing the underlying cause (e.g. ETIMEDOUT, ENOTFOUND).
+async function orFetch(options) {
+  try {
+    return await fetch(ENDPOINT, options);
+  } catch (e) {
+    const code = e?.cause?.code || e?.code;
+    throw new Error(`Could not reach OpenRouter${code ? ` (${code})` : ""}. Check your connection and try again.`);
+  }
+}
+
 export async function analyzeImage({ apiKey, model, messages }) {
-  const res = await fetch(ENDPOINT, {
+  const res = await orFetch({
     method: "POST",
     headers: headers(apiKey),
     body: JSON.stringify({ model, messages, temperature: 0.3 }),
@@ -32,7 +43,7 @@ export async function streamCompletion({ apiKey, model, messages, tools, onToken
     body.tools = tools;
     body.tool_choice = "auto";
   }
-  const res = await fetch(ENDPOINT, {
+  const res = await orFetch({
     method: "POST",
     headers: headers(apiKey),
     body: JSON.stringify(body),
