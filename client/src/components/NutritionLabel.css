@@ -1,0 +1,25 @@
+.nl {
+  font-family: Helvetica, Arial, sans-serif;
+  border: 2px solid #000;
+  padding: 8px 10px;
+  max-width: 320px;
+  background: #fff;
+  color: #000;
+}
+.nl-title { font-size: 28px; font-weight: 800; margin: 0; line-height: 1; }
+.nl-serving { font-size: 13px; padding: 2px 0 4px; }
+.nl-rule-thick { border-top: 10px solid #000; margin: 2px 0; }
+.nl-rule-med { border-top: 5px solid #000; margin: 2px 0; }
+.nl-calories-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-weight: 800; font-size: 16px;
+}
+.nl-calories-num { font-size: 30px; }
+.nl-dv-head { text-align: right; font-size: 12px; font-weight: 700; padding: 2px 0; }
+.nl-row {
+  display: flex; justify-content: space-between;
+  font-size: 13px; border-top: 1px solid #000; padding: 2px 0;
+}
+.nl-indent { padding-left: 16px; }
+.nl-bold { font-weight: 700; }
+.nl-disclaimer { font-size: 10px; margin: 6px 0 0; border-top: 4px solid #000; padding-top: 4px; }
