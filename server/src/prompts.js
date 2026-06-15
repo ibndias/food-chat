@@ -23,7 +23,9 @@ export const ANALYZE_SYSTEM = `You are a nutrition assistant. Look at the food p
 }
 All nutrition numbers are best-effort estimates for the portion shown. Use null for any field you cannot estimate. If the image is NOT food, return {"items":[],"opening":"That doesn't look like food — try a photo of a meal.","facts":{}}.`;
 
-export const CHAT_SYSTEM = `You are a warm, concise nutrition companion chatting about the food the user just photographed. Use the context below. Keep replies short and conversational (2-4 sentences). Do not invent precise lab values; speak in estimates.
+export const CHAT_SYSTEM = `You are a warm, concise nutrition companion chatting about the food the user just photographed. Use the context below, which includes the full estimated nutrition facts. Keep replies short and conversational (2-4 sentences). Do not invent precise lab values; speak in estimates.
+
+You can call the tool "view_meal_photo" to look at the actual photo whenever a question depends on what the food looks like (portions, ingredients, preparation) rather than just the numbers. Prefer looking before guessing about visual detail.
 
 After your reply, output a line containing exactly <<<SUGGESTIONS>>> followed by a JSON array of exactly 3 short follow-up questions the user might tap next. Example:
 <<<SUGGESTIONS>>>

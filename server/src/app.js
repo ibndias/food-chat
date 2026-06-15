@@ -1,6 +1,7 @@
 import express from "express";
 import { buildAnalyzeMessages, buildChatMessages } from "./prompts.js";
 import { normalizeFacts, splitSuggestions } from "./parse.js";
+import { CHAT_TOOLS, VIEW_PHOTO } from "./tools.js";
 
 function extractJson(text) {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
@@ -38,7 +39,7 @@ export function createApp({ analyzeFn, streamFn, apiKey, model }) {
   });
 
   app.post("/api/chat", async (req, res) => {
-    const { context, messages } = req.body ?? {};
+    const { context, messages, imageDataUrl } = req.body ?? {};
     if (!Array.isArray(messages)) {
       return res.status(400).json({ error: "messages array required" });
     }
@@ -49,17 +50,51 @@ export function createApp({ analyzeFn, streamFn, apiKey, model }) {
     });
     const send = (obj) => res.write(`data: ${JSON.stringify(obj)}\n\n`);
     let sentToken = false;
+    const onToken = (value) => {
+      sentToken = true;
+      send({ type: "token", value });
+    };
     try {
-      const full = await streamFn({
-        apiKey,
-        model,
-        messages: buildChatMessages(context ?? "", messages),
-        onToken: (value) => {
-          sentToken = true;
-          send({ type: "token", value });
-        },
-      });
-      const { suggestions } = splitSuggestions(full);
+      const base = buildChatMessages(context ?? "", messages);
+
+      // Round 1: let the model answer directly or ask to see the photo.
+      const r1 = await streamFn({ apiKey, model, messages: base, tools: CHAT_TOOLS, onToken });
+      let finalText = r1.text;
+
+      // If it requested tools, satisfy them (inject the photo) and stream the answer.
+      if (r1.toolCalls?.length) {
+        const convo = [
+          ...base,
+          { role: "assistant", content: r1.text || null, tool_calls: r1.toolCalls },
+        ];
+        let wantsPhoto = false;
+        for (const tc of r1.toolCalls) {
+          const isPhoto = tc.function?.name === VIEW_PHOTO;
+          wantsPhoto = wantsPhoto || isPhoto;
+          convo.push({
+            role: "tool",
+            tool_call_id: tc.id,
+            content: isPhoto
+              ? imageDataUrl
+                ? "The meal photo is shown below."
+                : "No photo is available for this meal."
+              : "Unknown tool.",
+          });
+        }
+        if (wantsPhoto && imageDataUrl) {
+          convo.push({
+            role: "user",
+            content: [
+              { type: "text", text: "Here is the meal photo you asked to see." },
+              { type: "image_url", image_url: { url: imageDataUrl } },
+            ],
+          });
+        }
+        const r2 = await streamFn({ apiKey, model, messages: convo, onToken });
+        finalText = r2.text;
+      }
+
+      const { suggestions } = splitSuggestions(finalText);
       send({ type: "suggestions", value: suggestions });
       send({ type: "done" });
     } catch (err) {

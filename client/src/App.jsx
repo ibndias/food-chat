@@ -16,17 +16,41 @@ function stripPartialDelim(s) {
   return s;
 }
 
+const FACT_LABELS = {
+  servingSize: "Serving size",
+  calories: "Calories",
+  totalFat: "Total fat",
+  saturatedFat: "Saturated fat",
+  transFat: "Trans fat",
+  cholesterol: "Cholesterol",
+  sodium: "Sodium",
+  totalCarbohydrate: "Total carbohydrate",
+  dietaryFiber: "Dietary fiber",
+  totalSugars: "Total sugars",
+  addedSugars: "Added sugars",
+  protein: "Protein",
+  vitaminD: "Vitamin D",
+  calcium: "Calcium",
+  iron: "Iron",
+  potassium: "Potassium",
+};
+
 function buildContext({ items, opening, facts }) {
   const lines = [];
   if (items?.length) lines.push(`Items: ${items.join(", ")}.`);
   if (opening) lines.push(`Description: ${opening}`);
   if (facts) {
-    const parts = [];
-    if (facts.calories != null) parts.push(`calories ${facts.calories}`);
-    for (const k of ["protein", "totalFat", "totalCarbohydrate", "sodium"]) {
-      if (facts[k]?.amount != null) parts.push(`${k} ${facts[k].amount}`);
+    const rows = [];
+    for (const [key, label] of Object.entries(FACT_LABELS)) {
+      const v = facts[key];
+      if (v == null) continue;
+      if (key === "servingSize") rows.push(`${label}: ${v}`);
+      else if (key === "calories") rows.push(`${label}: ${v}`);
+      else if (v.amount != null) {
+        rows.push(`${label}: ${v.amount}${v.dv != null ? ` (${v.dv}% DV)` : ""}`);
+      }
     }
-    if (parts.length) lines.push(`Estimated per serving: ${parts.join(", ")}.`);
+    if (rows.length) lines.push(`Estimated Nutrition Facts:\n- ${rows.join("\n- ")}`);
   }
   return lines.join("\n");
 }
@@ -78,7 +102,7 @@ export default function App() {
     chatAbort.current = controller;
     try {
       await chat(
-        { context: buildContext(analysis), messages: history },
+        { context: buildContext(analysis), messages: history, imageDataUrl: previewUrl },
         {
           onToken: (tok) => {
             acc += tok;

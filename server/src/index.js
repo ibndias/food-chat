@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { createApp } from "./app.js";
-import { analyzeImage, streamChat } from "./openrouter.js";
+import { analyzeImage, streamCompletion } from "./openrouter.js";
 
 const apiKey = process.env.OPENROUTER_API_KEY;
 const model = process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it";
@@ -11,5 +11,5 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const app = createApp({ analyzeFn: analyzeImage, streamFn: streamChat, apiKey, model });
+const app = createApp({ analyzeFn: analyzeImage, streamFn: streamCompletion, apiKey, model });
 app.listen(port, () => console.log(`Food Chat server on http://localhost:${port}`));
