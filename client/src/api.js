@@ -30,11 +30,12 @@ export async function analyze(imageDataUrl) {
   return res.json();
 }
 
-export async function chat({ context, messages }, { onToken, onSuggestions }) {
+export async function chat({ context, messages }, { onToken, onSuggestions, signal }) {
   const res = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ context, messages }),
+    signal,
   });
   if (!res.ok || !res.body) throw new Error(`Chat failed (${res.status})`);
   const reader = res.body.getReader();

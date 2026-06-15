@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import PhotoUpload from "./components/PhotoUpload.jsx";
 import NutritionLabel from "./components/NutritionLabel.jsx";
 import ChatPanel from "./components/ChatPanel.jsx";
@@ -8,6 +8,14 @@ import { analyze, chat } from "./api.js";
 
 const DELIM = "<<<SUGGESTIONS>>>";
 
+// Hide a trailing fragment that is the start of the delimiter (e.g. "<", "<<<SUG").
+function stripPartialDelim(s) {
+  for (let i = Math.max(0, s.length - DELIM.length); i < s.length; i++) {
+    if (s[i] === "<" && DELIM.startsWith(s.slice(i))) return s.slice(0, i);
+  }
+  return s;
+}
+
 function buildContext({ items, opening, facts }) {
   const lines = [];
   if (items?.length) lines.push(`Items: ${items.join(", ")}.`);
@@ -16,7 +24,7 @@ function buildContext({ items, opening, facts }) {
     const parts = [];
     if (facts.calories != null) parts.push(`calories ${facts.calories}`);
     for (const k of ["protein", "totalFat", "totalCarbohydrate", "sodium"]) {
-      if (facts[k]?.amount) parts.push(`${k} ${facts[k].amount}`);
+      if (facts[k]?.amount != null) parts.push(`${k} ${facts[k].amount}`);
     }
     if (parts.length) lines.push(`Estimated per serving: ${parts.join(", ")}.`);
   }
@@ -24,6 +32,7 @@ function buildContext({ items, opening, facts }) {
 }
 
 export default function App() {
+  const chatAbort = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -33,6 +42,8 @@ export default function App() {
   const [suggestions, setSuggestions] = useState([]);
 
   async function handlePick(file) {
+    if (chatAbort.current) { chatAbort.current.abort(); chatAbort.current = null; }
+    setStreaming(null);
     setError(null);
     setBusy(true);
     setAnalysis(null);
@@ -63,6 +74,8 @@ export default function App() {
     setSuggestions([]);
     setStreaming("");
     let acc = "";
+    const controller = new AbortController();
+    chatAbort.current = controller;
     try {
       await chat(
         { context: buildContext(analysis), messages: history },
@@ -71,18 +84,21 @@ export default function App() {
             acc += tok;
             const cut = acc.indexOf(DELIM);
             const visible = cut === -1 ? acc : acc.slice(0, cut);
-            const safe = visible.replace(/<+S?U?G?G?E?S?T?I?O?N?S?>*$/, "");
-            setStreaming(safe);
+            setStreaming(stripPartialDelim(visible));
           },
           onSuggestions: (s) => setSuggestions(s),
+          signal: controller.signal,
         }
       );
       const cut = acc.indexOf(DELIM);
       const finalText = (cut === -1 ? acc : acc.slice(0, cut)).trim();
       setMessages([...history, { role: "assistant", content: finalText }]);
     } catch (e) {
-      setMessages([...history, { role: "assistant", content: `⚠️ ${e.message}` }]);
+      if (e.name !== "AbortError") {
+        setMessages([...history, { role: "assistant", content: `⚠️ ${e.message}` }]);
+      }
     } finally {
+      chatAbort.current = null;
       setStreaming(null);
     }
   }
