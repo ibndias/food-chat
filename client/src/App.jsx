@@ -103,20 +103,71 @@ export default function App() {
     }
   }
 
+  const hasMeal = !!analysis;
+
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>Food Chat</h1>
-        <p>Snap your meal. Get the facts. Talk it through.</p>
+      <div className="grain" aria-hidden="true" />
+
+      <header className="masthead">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">🍅</span>
+          <div className="brand-words">
+            <span className="brand-name">Food&nbsp;Chat</span>
+            <span className="brand-kicker">the test-kitchen companion</span>
+          </div>
+        </div>
+        <span className="masthead-rule" aria-hidden="true" />
+        <span className="masthead-tag">Snap · Read · Talk</span>
       </header>
 
-      <PhotoUpload onPick={handlePick} busy={busy} previewUrl={previewUrl} />
-      {error && <div className="error">{error}</div>}
+      {!hasMeal && (
+        <section className="hero">
+          <p className="hero-eyebrow">A friendlier nutrition label</p>
+          <h1 className="hero-title">
+            Show me what's<br />on your <em>plate.</em>
+          </h1>
+          <p className="hero-lede">
+            Upload a photo of your meal. I'll plate up an honest nutrition
+            label and chat it through with you — bite by bite.
+          </p>
+          <PhotoUpload onPick={handlePick} busy={busy} previewUrl={previewUrl} />
+          {error && <div className="error">{error}</div>}
+          <ul className="hero-steps">
+            <li><span>1</span> Take or upload a food photo</li>
+            <li><span>2</span> Get an estimated Nutrition Facts label</li>
+            <li><span>3</span> Ask anything about your meal</li>
+          </ul>
+        </section>
+      )}
 
-      <div className="layout">
-        {analysis?.facts && <NutritionLabel facts={analysis.facts} />}
-        {analysis && (
-          <div className="chat-col">
+      {hasMeal && (
+        <main className="workspace">
+          <aside className="plate-col">
+            <div className="plate-photo-wrap">
+              {previewUrl && (
+                <img className="plate-photo" src={previewUrl} alt="your meal" />
+              )}
+              {analysis.items?.length > 0 && (
+                <div className="ident-tags">
+                  {analysis.items.map((it, i) => (
+                    <span key={i} className="ident-tag">{it}</span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {analysis.facts && <NutritionLabel facts={analysis.facts} />}
+
+            <PhotoUpload onPick={handlePick} busy={busy} previewUrl={previewUrl} />
+            {error && <div className="error">{error}</div>}
+          </aside>
+
+          <section className="chat-col">
+            <div className="chat-head">
+              <span className="chat-dot" aria-hidden="true" />
+              <h2>Table talk</h2>
+            </div>
             <ChatPanel
               messages={messages}
               streaming={streaming}
@@ -124,9 +175,13 @@ export default function App() {
               onSuggestion={(s) => sendMessage(s)}
             />
             <Composer onSend={sendMessage} disabled={streaming != null} />
-          </div>
-        )}
-      </div>
+          </section>
+        </main>
+      )}
+
+      <footer className="app-foot">
+        Estimates only — a friendly guide, not a lab report or medical advice.
+      </footer>
     </div>
   );
 }

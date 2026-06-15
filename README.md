@@ -2,11 +2,23 @@
 
 Upload a food photo → get an estimated FDA Nutrition Facts label → chat about it.
 
-## Setup
+## Getting Started
 
-1. `cd server && npm install`
-2. `cd ../client && npm install`
-3. Put your OpenRouter key in `server/.env` (see `server/.env.example`).
+### Prerequisites
+
+- Node.js 18+ (tested on v24)
+- An [OpenRouter API key](https://openrouter.ai/keys)
+
+### Setup
+
+1. Clone the repo and `cd food-chat`.
+2. Install dependencies:
+   - `cd server && npm install`
+   - `cd ../client && npm install`
+3. Configure the server:
+   - `cp server/.env.example server/.env`
+   - Put your OpenRouter key in `server/.env` (`.env` is gitignored — never commit it).
+4. Start both servers (see **Run** below), then open the URL Vite prints.
 
 ## Run (two terminals)
 

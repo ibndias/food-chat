@@ -1,25 +1,52 @@
 .nl {
-  font-family: Helvetica, Arial, sans-serif;
+  font-family: "Hanken Grotesk", Helvetica, Arial, sans-serif;
   border: 2px solid #000;
-  padding: 8px 10px;
-  max-width: 320px;
+  border-radius: 10px;
+  padding: 12px 14px 14px;
   background: #fff;
   color: #000;
+  box-shadow: 0 1px 0 rgba(36, 28, 22, 0.04), 0 18px 40px -24px rgba(36, 28, 22, 0.45);
+  position: relative;
 }
-.nl-title { font-size: 28px; font-weight: 800; margin: 0; line-height: 1; }
-.nl-serving { font-size: 13px; padding: 2px 0 4px; }
+.nl::before {
+  content: "Estimated Facts";
+  position: absolute;
+  top: -11px;
+  left: 16px;
+  background: #d8472b;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.nl-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-size: 30px;
+  font-weight: 900;
+  margin: 4px 0 0;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.nl-serving { font-size: 13px; padding: 3px 0 4px; font-weight: 500; }
 .nl-rule-thick { border-top: 10px solid #000; margin: 2px 0; }
 .nl-rule-med { border-top: 5px solid #000; margin: 2px 0; }
 .nl-calories-row {
   display: flex; justify-content: space-between; align-items: baseline;
   font-weight: 800; font-size: 16px;
 }
-.nl-calories-num { font-size: 30px; }
-.nl-dv-head { text-align: right; font-size: 12px; font-weight: 700; padding: 2px 0; }
+.nl-calories-num { font-size: 34px; font-family: "Fraunces", Georgia, serif; }
+.nl-dv-head { text-align: right; font-size: 11px; font-weight: 700; padding: 3px 0; }
 .nl-row {
-  display: flex; justify-content: space-between;
-  font-size: 13px; border-top: 1px solid #000; padding: 2px 0;
+  display: flex; justify-content: space-between; gap: 8px;
+  font-size: 13px; border-top: 1px solid #000; padding: 3px 0;
 }
 .nl-indent { padding-left: 16px; }
 .nl-bold { font-weight: 700; }
-.nl-disclaimer { font-size: 10px; margin: 6px 0 0; border-top: 4px solid #000; padding-top: 4px; }
+.nl-row-dv { font-weight: 600; white-space: nowrap; }
+.nl-disclaimer {
+  font-size: 10px; line-height: 1.4; margin: 8px 0 0;
+  border-top: 4px solid #000; padding-top: 5px; color: #333;
+}
